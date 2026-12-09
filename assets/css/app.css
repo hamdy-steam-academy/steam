@@ -365,3 +365,46 @@ footer small{font-size:.78rem;display:block;margin-top:6px;line-height:1.6}
   .journey .stop{min-width:118px}
   .chip{display:none}
 }
+
+/* ---------- certificate + export ---------- */
+.cert-cta{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-top:18px;padding:18px 20px;background:linear-gradient(135deg,#fffdf4,#fff);border:1.5px solid var(--gold);border-radius:16px}
+.cert-cta-btns{display:flex;gap:10px;flex-wrap:wrap}
+.cert-page{background:#e8eef9;padding:22px 12px 40px;min-height:100vh;display:flex;flex-direction:column;align-items:center;gap:14px}
+.cert-toolbar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.cert-sheet{width:210mm;min-height:297mm;box-sizing:border-box;background:#fff;color:#0b1e4b;position:relative;padding:20mm 18mm;text-align:center;box-shadow:0 14px 44px rgba(11,30,75,.22);border-radius:6px;display:flex;flex-direction:column;align-items:center;font-family:"Segoe UI",system-ui,-apple-system,sans-serif}
+.cert-sheet:before{content:"";position:absolute;inset:8mm;border:2.4mm solid #0b1e4b;border-radius:3mm;pointer-events:none}
+.cert-sheet:after{content:"";position:absolute;inset:12mm;border:0.5mm solid #d9a72b;border-radius:2mm;pointer-events:none}
+.cert-logo{height:22mm;width:auto;margin-top:6mm}
+.cert-org{margin-top:3mm;font-size:3.4mm;letter-spacing:.22em;text-transform:uppercase;color:#5a6b8c;font-weight:800}
+.cert-rule{width:42mm;height:1.2mm;background:#d9a72b;border-radius:1mm;margin:6mm 0 5mm}
+.cert-h{margin:0;font-size:11mm;line-height:1.12;color:#0b1e4b;letter-spacing:-.01em;font-weight:900}
+.cert-ar{font-size:7mm;color:#d9a72b;font-weight:900;margin-top:2mm}
+.cert-award{margin:9mm 0 0;font-size:4mm;color:#5a6b8c;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.cert-name{font-size:13mm;font-weight:900;color:#0b1e4b;margin-top:3mm;line-height:1.15;max-width:160mm;word-break:break-word}
+.cert-nameline{width:120mm;height:.6mm;background:#c9d6ee;margin-top:4mm}
+.cert-body{margin:6mm 0 0;font-size:4.2mm;line-height:1.55;color:#33415c;max-width:150mm}
+.cert-body b{color:#0b1e4b}
+.cert-stats{display:flex;gap:5mm;margin-top:8mm;justify-content:center;flex-wrap:wrap}
+.cert-stats>div{border:.4mm solid #c9d6ee;border-radius:2mm;padding:2.6mm 5mm;min-width:24mm;background:#f7f9ff}
+.cert-stats b{display:block;font-size:5.6mm;color:#0b1e4b;line-height:1.1}
+.cert-stats span{font-size:3mm;color:#5a6b8c;text-transform:uppercase;letter-spacing:.07em}
+.cert-seal{margin-top:6mm;display:flex;align-items:center;justify-content:center}
+.cert-foot{margin-top:auto;width:100%;display:flex;justify-content:space-between;gap:10mm;padding-top:10mm}
+.cert-sign{flex:1;text-align:center}
+.cert-sig{font-size:5mm;font-weight:800;color:#0b1e4b;border-top:.5mm solid #0b1e4b;padding-top:2mm}
+.cert-sig-lbl{font-size:3.4mm;color:#5a6b8c;margin-top:1mm;letter-spacing:.08em;text-transform:uppercase}
+.cert-credit{margin-top:6mm;font-size:3.4mm;color:#8b98b3;letter-spacing:.04em}
+
+@page{size:A4 portrait;margin:0}
+@media print{
+  html,body{background:#fff!important;margin:0!important;padding:0!important}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .no-print,.cert-toolbar{display:none!important}
+  .cert-page{background:#fff;padding:0;min-height:0;display:block}
+  .cert-sheet{width:210mm;min-height:297mm;box-shadow:none;border-radius:0;margin:0;page-break-after:avoid}
+  header,footer,.nav{display:none!important}
+}
+@media screen and (max-width:900px){
+  .cert-sheet{width:100%;min-height:auto;padding:12mm 8mm}
+  .cert-h{font-size:8mm}.cert-name{font-size:9mm}.cert-body{font-size:3.8mm}
+}

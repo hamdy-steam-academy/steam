@@ -334,15 +334,9 @@ function viewDashboard(){
   }).join("");
   var next=null;
   C.parts.forEach(function(p){p.lessons.forEach(function(l){if(!next&&!S.isLessonDone(l.id))next={p:p,l:l};});});
-  var cert='';
-  if(ov.pct>=80){
-    cert='<div class="cert" style="margin-top:18px"><div class="small">'+esc(t("certificate"))+'</div><h2>'+esc(L(C.meta.title))+'</h2>'+
-      '<div class="who">'+esc(s.name||t("student_name"))+'</div>'+
-      '<div class="small">'+esc(t("lessons_done"))+': '+ov.done+" / "+ov.total+' · '+esc(t("xp"))+': '+s.xp+' · L'+lv+'</div>'+
-      '<div style="margin:14px 0">'+UI.robi(90)+'</div><div class="sig" style="color:var(--navy);font-weight:800">Designed by Dr. Mohamed Hamdy</div>'+
-      '<div class="small">Al-Taawun Schools · STEAM · Grades 3-4</div>'+
-      '<button class="btn btn-gold btn-sm" style="margin-top:12px" onclick="window.print()">🖨 '+esc(t("print_cert"))+'</button></div>';
-  }
+  var cert='<div class="cert-cta no-print"><div><b style="color:var(--navy)">'+esc(t("cert_title"))+'</b><div class="small">'+esc(t("export_hint"))+'</div></div>'+
+      '<div class="cert-cta-btns"><a class="btn btn-gold btn-sm" href="#/certificate">\ud83d\udda8 '+esc(t("cert_open"))+'</a>'+
+      '<button class="btn btn-navy btn-sm" id="expBtn">\u2b07 '+esc(t("export_csv"))+'</button></div></div>';
   return '<div class="wrap"><div class="crumbs"><a href="#/home">'+esc(t("nav_home"))+'</a> › <span>'+esc(t("nav_dash"))+'</span></div>'+
    '<div class="sec-head"><div><h1>'+esc(t("dashboard"))+'</h1><p>'+esc(t("saved_locally"))+'</p></div><span class="lvl-badge">🏅 '+esc(t("level"))+' '+lv+'</span></div>'+
    '<div class="dash-top"><div class="card"><label class="small" for="nm">'+esc(t("student_name"))+'</label>'+
@@ -360,17 +354,18 @@ function viewDashboard(){
      C.parts.map(function(p){var pr=S.partProgress(p);
        return '<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:.85rem"><b>'+esc(L(p.title))+'</b><span>'+pr.done+"/"+pr.total+'</span></div><div class="bar"><i style="width:'+pr.pct+'%"></i></div></div>';}).join("")+
      (next?'<div class="rec" style="margin-top:16px"><div style="font-size:1.6rem">👉</div><div><b style="color:var(--navy)">'+esc(t("recommended"))+'</b><div class="small">'+esc(L(next.p.title))+" · "+esc(L(next.l.title))+'</div><a class="btn btn-navy btn-sm" style="margin-top:8px" href="#/lesson/'+next.l.id+'">'+esc(t("continue"))+'</a></div></div>':"")+
-     '</div></div>'+
+     '</div></div>'+cert+
    '<div class="card" style="margin-top:18px"><h3 style="margin-top:0;color:var(--navy)">'+esc(t("badges"))+'</h3>'+badgeStrip()+'</div>'+
    '<div class="grid-2" style="margin-top:18px"><div class="card"><h3 style="margin-top:0;color:var(--navy)">'+esc(t("quiz_scores"))+'</h3>'+
      (quizRows?'<table class="tbl"><tbody>'+quizRows+'</tbody></table>':'<p class="small">—</p>')+'</div>'+
      '<div class="card"><h3 style="margin-top:0;color:var(--navy)">'+esc(t("stars"))+'</h3><p class="small">'+esc(t("saved_locally"))+'</p>'+
-     '<button class="btn btn-line btn-sm" id="resetBtn">'+esc(t("reset_progress"))+'</button></div></div>'+cert+'</div>';
+     '<button class="btn btn-line btn-sm" id="resetBtn">'+esc(t("reset_progress"))+'</button></div></div>'+'</div>';
 }
 function afterDashboard(){
   var s=S.get();
   var nm=qs("#nm");if(nm)nm.oninput=function(){s.name=nm.value;S.save();};
   qsa(".avatar-pick button").forEach(function(b){b.onclick=function(){s.avatar=b.dataset.a;S.save();qsa(".avatar-pick button").forEach(function(x){x.classList.toggle("sel",x===b);});};});
+  var eb=qs("#expBtn");if(eb)eb.onclick=exportCSV;
   var rb=qs("#resetBtn");if(rb)rb.onclick=function(){if(confirm(t("reset_confirm"))){localStorage.removeItem("steam-world-v1");location.reload();}};
 }
 
@@ -456,6 +451,78 @@ function viewGlossary(){
      return '<div class="vocab"><b>'+esc(words[k].en)+'</b><div class="ar">'+esc(words[k].ar||"")+'</div></div>';}).join("")+'</div></div></div>';
 }
 
+
+/* ---------- certificate (A4 print) ---------- */
+function viewCertificate(){
+  var s=S.get(), ov=S.overall(C.parts), lv=S.level(), d=new Date();
+  var dateStr=d.getDate()+" / "+(d.getMonth()+1)+" / "+d.getFullYear();
+  var nm=s.name||t("student_name");
+  return '<div class="cert-page">'+
+    '<div class="cert-toolbar no-print">'+
+      '<a class="btn btn-line btn-sm" href="#/dashboard">\u2190 '+esc(t("back_dash"))+'</a>'+
+      '<button class="btn btn-gold btn-sm" id="prtBtn">\ud83d\udda8 '+esc(t("print_this"))+'</button>'+
+    '</div>'+
+    '<div class="cert-sheet" id="sheet">'+
+      '<img class="cert-logo" src="assets/img/logo-taawun.png" alt="Al-Taawun Schools">'+
+      '<div class="cert-org">Al-Taawun Schools \u00b7 STEAM \u00b7 Grades 3-4</div>'+
+      '<div class="cert-rule"></div>'+
+      '<h1 class="cert-h">'+esc(t("cert_title"))+'</h1>'+
+      '<div class="cert-ar">\u0634\u0647\u0627\u062f\u0629 \u0625\u0646\u062c\u0627\u0632</div>'+
+      '<p class="cert-award">'+esc(t("cert_award"))+'</p>'+
+      '<div class="cert-name">'+esc(nm)+'</div>'+
+      '<div class="cert-nameline"></div>'+
+      '<p class="cert-body">'+esc(t("cert_body"))+' <b>'+ov.done+' '+esc(t("cert_of"))+' '+ov.total+' '+esc(t("cert_lessons_word"))+'</b> '+esc(t("cert_earning"))+' <b>'+s.xp+' XP</b> \u00b7 <b>'+esc(t("level"))+' '+lv+'</b>.</p>'+
+      '<div class="cert-stats">'+
+        '<div><b>'+ov.done+'/'+ov.total+'</b><span>'+esc(t("lessons_done"))+'</span></div>'+
+        '<div><b>'+s.xp+'</b><span>'+esc(t("xp"))+'</span></div>'+
+        '<div><b>L'+lv+'</b><span>'+esc(t("level"))+'</span></div>'+
+        '<div><b>'+S.missionCount()+'</b><span>'+esc(t("challenges_done"))+'</span></div>'+
+      '</div>'+
+      '<div class="cert-seal">'+UI.robi(140)+'</div>'+
+      '<div class="cert-foot">'+
+        '<div class="cert-sign"><div class="cert-sig">Dr. Mohamed Hamdy</div><div class="cert-sig-lbl">'+esc(t("cert_teacher"))+'</div></div>'+
+        '<div class="cert-sign"><div class="cert-sig">'+esc(dateStr)+'</div><div class="cert-sig-lbl">'+esc(t("cert_date"))+'</div></div>'+
+      '</div>'+
+      '<div class="cert-credit">Designed by Dr. Mohamed Hamdy</div>'+
+    '</div>'+
+  '</div>';
+}
+
+/* ---------- CSV export ---------- */
+function exportCSV(){
+  var s=S.get(), d=new Date();
+  var p2=function(n){return (n<10?"0":"")+n;};
+  var dateStr=d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate());
+  var q=function(v){v=(v===null||v===undefined)?"":String(v);return '"'+v.replace(/"/g,'""')+'"';};
+  var ov=S.overall(C.parts), rows=[];
+  rows.push(q("STEAM Interactive Learning World - student progress"));
+  rows.push([q("Student"),q(s.name||""),q("Date"),q(dateStr)].join(","));
+  rows.push([q("XP"),q(s.xp),q("Level"),q(S.level()),q("Stars"),q(s.stars),q("Streak days"),q(s.streak)].join(","));
+  rows.push([q("Lessons done"),q(ov.done),q("Lessons total"),q(ov.total),q("Percent"),q(ov.pct+"%")].join(","));
+  rows.push([q("Badges"),q((s.badges||[]).join(" | ")),q("Challenges done"),q(S.missionCount())].join(","));
+  rows.push("");
+  rows.push([q("Part"),q("Lesson"),q("Status"),q("Quiz best"),q("Quiz out of")].join(","));
+  C.parts.forEach(function(pt){pt.lessons.forEach(function(l){
+    var sc=s.quizzes[l.id];
+    rows.push([q(L(pt.title)),q(L(l.title)),q(S.isLessonDone(l.id)?"done":"not yet"),q(sc?sc.best:""),q(sc?sc.total:"")].join(","));
+  });});
+  rows.push("");
+  rows.push(q("Part summary"));
+  rows.push([q("Part"),q("Done"),q("Total"),q("Percent")].join(","));
+  C.parts.forEach(function(pt){var pr=S.partProgress(pt);rows.push([q(L(pt.title)),q(pr.done),q(pr.total),q(pr.pct+"%")].join(","));});
+  var csv="\ufeff"+rows.join("\r\n");
+  window.__lastCSV=csv;
+  try{
+    var blob=new Blob([csv],{type:"text/csv;charset=utf-8;"});
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);
+    a.download="STEAM-progress-"+(s.name?s.name.replace(/[^A-Za-z0-9\u0600-\u06FF_-]+/g,"-")+"-":"")+dateStr+".csv";
+    document.body.appendChild(a);a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},2000);
+    if(UI.toast)UI.toast(t("export_done"),"gold");
+  }catch(e){if(UI.toast)UI.toast("Export failed: "+e.message,"red");}
+}
+
 /* ---------- router ---------- */
 function render(){
   var s=S.get();
@@ -463,6 +530,11 @@ function render(){
   document.body.dir=(s.lang==="ar")?"rtl":"ltr";
   var app=qs("#app");
   var h=location.hash||"#/home";
+  if(h==="#/certificate"){
+    app.innerHTML=viewCertificate();
+    var pb=qs("#prtBtn");if(pb)pb.onclick=function(){window.print();};
+    window.scrollTo(0,0);return;
+  }
   var body="",after=null;
   if(h.indexOf("#/part/")===0){body=viewPart(h.slice(7));}
   else if(h.indexOf("#/lesson/")===0){var lid=h.slice(9);body=viewLesson(lid);after=function(){afterLesson(lid);};}

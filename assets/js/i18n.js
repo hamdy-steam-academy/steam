@@ -103,5 +103,19 @@ window.I18N = {
   test_it:{en:"Test it",ar:"اختبره"},
   journal_saved:{en:"Journal saved on this device.",ar:"الدفتر محفوظ على هذا الجهاز."},
   game_plan_saved:{en:"Game plan saved.",ar:"خطة اللعبة محفوظة."},
-  play_game:{en:"Play Discover Jeddah",ar:"العب اكتشف جدة"}
+  play_game:{en:"Play Discover Jeddah",ar:"العب اكتشف جدة"},
+  export_csv:{en:"Export progress (CSV)",ar:"تصدير التقدم (CSV)"},
+  export_hint:{en:"A file a teacher can open in Excel: one row per lesson with its quiz score.",ar:"ملف يفتحه المعلم في Excel: صف لكل درس مع درجة اختباره."},
+  export_done:{en:"Progress file downloaded.",ar:"تم تنزيل ملف التقدم."},
+  cert_title:{en:"Certificate of Achievement",ar:"شهادة إنجاز"},
+  cert_open:{en:"View and print my certificate",ar:"اعرض واطبع شهادتي"},
+  cert_award:{en:"This certifies that",ar:"تشهد هذه الشهادة أن"},
+  cert_body:{en:"has taken part in the STEAM learning journey at Al-Taawun Schools, Grades 3-4, completing",ar:"قد شارك في رحلة تعلم STEAM بمدارس التعاون للصفين الثالث والرابع، وأكمل"},
+  cert_of:{en:"of",ar:"من"},
+  cert_lessons_word:{en:"lessons",ar:"درساً"},
+  cert_earning:{en:"and earning",ar:"وحصل على"},
+  cert_teacher:{en:"STEAM Teacher",ar:"معلم STEAM"},
+  cert_date:{en:"Date",ar:"التاريخ"},
+  print_this:{en:"Print / Save as PDF",ar:"اطبع / احفظ PDF"},
+  back_dash:{en:"Back to dashboard",ar:"رجوع إلى اللوحة"}
 };
