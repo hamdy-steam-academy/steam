@@ -39,6 +39,11 @@ UI.toast=function(msg,kind){
   setTimeout(function(){n.style.opacity="0";n.style.transform="translateY(10px)";n.style.transition="all .4s";},2200);
   setTimeout(function(){n.remove();},2700);
 };
+window.refreshHeader=function(){
+  var chip=document.querySelector(".chip");
+  if(!chip)return;
+  chip.textContent="\u2b50 "+(S.get().xp||0)+" XP \u00b7 L"+S.level();
+};
 function renderHeader(){
   var lv=S.level();
   var nav=[["#/home",t("nav_home")],["#/parts",t("nav_parts")],["#/lab",t("nav_lab")],["#/assess",t("nav_assess")],["#/dashboard",t("nav_dash")]];

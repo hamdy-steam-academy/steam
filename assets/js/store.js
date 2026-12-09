@@ -21,6 +21,7 @@
     addXP:function(n,reason){
       S.xp=(S.xp||0)+n;save();
       if(window.UI&&UI.toast)UI.toast("+"+n+" XP · "+(reason||""),"gold");
+      if(window.refreshHeader)window.refreshHeader();
       return S.xp;
     },
     level:function(){return Math.floor((S.xp||0)/120)+1;},
