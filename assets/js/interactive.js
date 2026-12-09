@@ -390,8 +390,10 @@ A["block-coding"]=function(host){
       running=false;
       var ok=check();
       var h=qs("#hint",host);
-      if(ok){h.textContent="✅ "+L({en:"Mission complete! +15 XP",ar:"أكملت المهمة! +15 نقطة"});
-        if(S.markMission(mission))S.addXP(15,"Mission");done("block-coding","Coding studio");}
+      if(ok){var fresh=S.markMission(mission);
+        if(fresh){S.addXP(15,"Mission");h.textContent="✅ "+L({en:"Mission complete! +15 XP",ar:"أكملت المهمة! +15 نقطة"});}
+        else h.textContent="✅ "+L({en:"Mission complete! (XP already earned for this mission)",ar:"أكملت المهمة! (حصلت على النقاط سابقاً)"});
+        done("block-coding","Coding studio");}
       else h.textContent="❌ "+L({en:"Not yet. Change one number and run again.",ar:"ليس بعد. غيّر رقماً واحداً وشغّل مرة أخرى."});
     });
   };
