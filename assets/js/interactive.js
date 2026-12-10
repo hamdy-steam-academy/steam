@@ -830,7 +830,6 @@ A["game-plan"]=function(host){
 A["discover-jeddah"]=function(host){
   host.innerHTML=frame({en:"Discover Jeddah",ar:"اكتشف جدة"},{en:"A real open-world game about our city, made with the same four ingredients.",ar:"لعبة عالم مفتوح حقيقية عن مدينتنا، بنفس المكونات الأربعة."},
    '<div class="screen-thumbs"><img src="assets/img/game-2.jpg" alt="Bab Makkah"><img src="assets/img/game-3.jpg" alt="The Boulevard"><img src="assets/img/game-4.jpg" alt="The port"><img src="assets/img/game-5.jpg" alt="The stadium"></div>'+
-   '<div class="act-bar"><a class="act-btn primary" href="https://alexandria-3d.surge.sh" target="_blank" rel="noopener" style="background:#f2b431;border-color:#f2b431;color:#4a2c00;text-decoration:none">🏙 '+esc(L({en:"Play the game",ar:"العب اللعبة"}))+'</a></div>'+
    '<div class="readout" style="margin-top:10px">'+esc(L({en:"While you play: find the world, the goal, the rules and the surprise. Talk about them with a friend.",ar:"أثناء اللعب: ابحث عن العالم والهدف والقواعد والمفاجأة. تحدث عنها مع صديق."}))+'</div>');
   done("discover-jeddah","Discover Jeddah");
 };
