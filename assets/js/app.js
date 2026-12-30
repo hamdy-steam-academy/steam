@@ -46,14 +46,14 @@ window.refreshHeader=function(){
 };
 function renderHeader(){
   var lv=S.level();
-  var nav=[["#/home",t("nav_home")],["#/parts",t("nav_parts")],["#/lab",t("nav_lab")],["#/assess",t("nav_assess")],["#/dashboard",t("nav_dash")]];
+  var nav=[["#/home",t("nav_home")],["#/parts",t("nav_parts")],["#/lab",t("nav_lab")],["#/assess",t("nav_assess")],["#/glossary",t("glossary")],["#/dashboard",t("nav_dash")]];
   var cur=location.hash||"#/home";
   return '<div class="topbar"><div class="wrap topbar-in">'+
     '<a class="brand" href="#/home"><img src="assets/img/logo-taawun.png" alt="Al-Taawun Schools">'+
     '<span class="bt">STEAM World<small>Al-Taawun Schools · Grades 3-4</small></span></a>'+
     '<button class="burger" id="burger" aria-label="Menu">☰</button>'+
     '<nav class="nav" id="nav">'+
-      nav.map(function(n){return '<a href="'+n[0]+'" class="'+(cur.indexOf(n[0])===0?"on":"")+'">'+esc(n[1])+'</a>';}).join("")+
+      nav.map(function(n){var on=(cur===n[0])||(n[0]==="#/parts"&&cur.indexOf("#/part/")===0);return '<a href="'+n[0]+'" class="'+(on?"on":"")+'">'+esc(n[1])+'</a>';}).join("")+
       '<span class="chip">⭐ '+(S.get().xp||0)+' XP · L'+lv+'</span>'+
       '<button class="lang-btn" id="langBtn">'+t("language")+'</button>'+
     '</nav></div></div>';
@@ -102,11 +102,11 @@ function renderBlocks(blocks){
     if(b.t==="cards")return '<div class="cards-row">'+b.items.map(function(i){
       return '<div class="mini"><div class="mi">'+(i.i||"")+'</div><b>'+esc(L(i.t))+'</b><span>'+esc(L(i.d))+'</span></div>';}).join("")+'</div>';
     if(b.t==="steps")return '<ol class="steps">'+b.items.map(function(i){return '<li>'+esc(L(i))+'</li>';}).join("")+'</ol>';
-    if(b.t==="table")return '<table class="tbl"><thead><tr>'+b.head.map(function(h){return '<th>'+esc(L(h))+'</th>';}).join("")+'</tr></thead><tbody>'+
-      b.rows.map(function(r){return '<tr>'+r.map(function(c){return '<td>'+esc(L(c))+'</td>';}).join("")+'</tr>';}).join("")+'</tbody></table>';
+    if(b.t==="table")return '<div class="tbl-wrap"><table class="tbl"><thead><tr>'+b.head.map(function(h){return '<th>'+esc(L(h))+'</th>';}).join("")+'</tr></thead><tbody>'+
+      b.rows.map(function(r){return '<tr>'+r.map(function(c){return '<td>'+esc(L(c))+'</td>';}).join("")+'</tr>';}).join("")+'</tbody></table></div>';
     if(b.t==="note"){var ic={tip:"💡",warn:"⚠️",teacher:"🔒",info:"ℹ️"}[b.kind||"info"];
       return '<div class="note '+(b.kind||"info")+'"><span class="ni">'+ic+'</span><div>'+esc(L(b))+'</div></div>';}
-    if(b.t==="photo")return '<figure class="photo-fig"><img src="'+b.src+'" alt="'+esc(L(b.cap))+'"><figcaption>'+esc(L(b.cap))+'</figcaption></figure>';
+    if(b.t==="photo")return '<figure class="photo-fig"><img loading="lazy" decoding="async" src="'+b.src+'" alt="'+esc(L(b.cap))+'"><figcaption>'+esc(L(b.cap))+'</figcaption></figure>';
     if(b.t==="stars")return '<div class="star-row">'+b.items.map(function(i){
       return '<div class="star-opt"><b>'+stars(i.lvl)+" "+esc(L(i.t))+'</b><span>'+esc(L(i.d))+'</span></div>';}).join("")+'</div>';
     return "";
@@ -119,7 +119,7 @@ function renderQuiz(host,items,opts){
   opts=opts||{};
   var state={score:0,answered:{},total:items.length};
   host.innerHTML='<div class="quiz"><h2 style="margin-top:0">'+esc(opts.title||t("quick_check"))+'</h2>'+
-    '<p class="small">'+esc(t("question"))+" 1 "+esc(t("of"))+" "+items.length+'</p><div class="qhost"></div></div>';
+    '<p class="small" id="qProg">'+esc(t("question"))+" 1 "+esc(t("of"))+" "+items.length+'</p><div class="qhost"></div></div>';
   var qhost=qs(".qhost",host);
   items.forEach(function(it,idx){ qhost.appendChild(buildItem(it,idx)); });
   var foot=el('<div class="q-foot" style="margin-top:18px"></div>');
@@ -130,12 +130,21 @@ function renderQuiz(host,items,opts){
   qhost.appendChild(foot);
   function update(){
     sc.innerHTML=esc(t("your_score"))+': <b>'+state.score+'</b> / '+items.length;
-    if(Object.keys(state.answered).length===items.length){
-      var best=S.saveQuiz(opts.id||"quiz",state.score,items.length);
+    var answered=Object.keys(state.answered).length;
+    var pg=qs("#qProg",host);
+    if(pg)pg.textContent=t("question")+" "+Math.min(answered+1,items.length)+" "+t("of")+" "+items.length;
+    if(answered===items.length){
+      var qid=opts.id||"quiz";
+      var prev=S.get().quizzes[qid];
+      var prevBest=prev?(prev.best||0):0;
+      S.saveQuiz(qid,state.score,items.length);
       if(opts.onDone)opts.onDone(state.score,items.length);
-      if(state.score===items.length)S.addXP(25,"Perfect quiz");
-      else if(state.score>=Math.ceil(items.length*0.7))S.addXP(15,"Quiz passed");
+      if(!prev||state.score>prevBest){
+        if(state.score===items.length)S.addXP(25,t("xp_perfect"));
+        else if(state.score>=Math.ceil(items.length*0.7))S.addXP(15,t("xp_passed"));
+      }
       UI.toast(t("score_saved")+": "+state.score+"/"+items.length);
+      checkBadges();
     }
   }
   function buildItem(it,idx){
@@ -173,8 +182,18 @@ function renderQuiz(host,items,opts){
       var list=qs(".order-list",box);
       var shuffled=it.items.map(function(x,i){return {x:x,i:i};}).sort(function(){return Math.random()-0.5;});
       shuffled.forEach(function(o){
-        var row=el('<div class="order-item" draggable="true"><span class="handle">≡</span><span>'+esc(L(o.x))+'</span></div>');
+        var row=el('<div class="order-item"><span class="handle">≡</span><span style="flex:1">'+esc(L(o.x))+'</span>'+
+          '<span class="omove"><button type="button" class="omv" data-d="-1" aria-label="'+esc(t("order_up"))+'" title="'+esc(t("order_up"))+'">▲</button>'+
+          '<button type="button" class="omv" data-d="1" aria-label="'+esc(t("order_down"))+'" title="'+esc(t("order_down"))+'">▼</button></span></div>');
         row.dataset.i=o.i;list.appendChild(row);
+        qsa(".omv",row).forEach(function(btn){
+          btn.onclick=function(e){
+            e.preventDefault();e.stopPropagation();
+            var d=+btn.dataset.d;
+            if(d<0&&row.previousElementSibling)list.insertBefore(row,row.previousElementSibling);
+            else if(d>0&&row.nextElementSibling)list.insertBefore(row.nextElementSibling,row);
+          };
+        });
       });
       var chk=el('<button class="btn btn-navy btn-sm" style="margin-top:10px">'+esc(t("check"))+'</button>');
       chk.onclick=function(){
@@ -218,6 +237,34 @@ function renderQuiz(host,items,opts){
   }
 }
 UI.renderQuiz=renderQuiz;
+
+/* ---------- badges ---------- */
+function checkBadges(){
+  var s=S.get(),got=[];
+  (C.badges||[]).forEach(function(b){
+    if(s.badges.indexOf(b.id)>-1)return;
+    var need=b.need||{},ok=false;
+    if(need.kind==="part"){
+      var p=C.parts.filter(function(x){return x.id===need.part;})[0];
+      if(p){var pr=S.partProgress(p);ok=pr.total>0&&pr.done===pr.total;}
+    } else if(need.kind==="quiz"){
+      var p2=C.parts.filter(function(x){return x.id===need.part;})[0];
+      if(p2){var tot=0,n=0;
+        p2.lessons.forEach(function(l){var sc=s.quizzes[l.id];if(sc&&sc.total){tot+=(sc.best||0)/sc.total;n++;}});
+        ok=n>=3&&(tot/n)>=need.min;}
+    } else if(need.kind==="mission"){
+      ok=S.missionCount()>=need.n;
+    } else if(need.kind==="act"){
+      ok=!!s.acts[need.act];
+    } else if(need.kind==="all"){
+      var ov=S.overall(C.parts);ok=ov.total>0&&ov.done===ov.total;
+    }
+    if(ok&&S.addBadge(b.id))got.push(b);
+  });
+  got.forEach(function(b){UI.toast(t("badge_earned")+": "+L({en:b.en,ar:b.ar}),"gold");});
+  return got.length;
+}
+UI.checkBadges=checkBadges;
 
 /* ---------- views ---------- */
 function viewHome(){
@@ -294,7 +341,7 @@ function viewLesson(lid){
   var body='<div class="crumbs"><a href="#/home">'+esc(t("nav_home"))+'</a> › <a href="#/part/'+p.id+'">'+esc(L(p.title))+'</a> › <span>'+esc(L(l.title))+'</span></div>'+
     '<div class="lesson-hero"><div class="kicker">'+esc(t("part"))+' '+esc(p.num)+' · '+esc(t("lesson"))+' '+(idx+1)+' / '+p.lessons.length+'</div>'+
     '<h1>'+esc(L(l.title))+'</h1><div class="ar">'+(lang()==="en"?esc(l.title.ar||""):esc(l.title.en))+'</div></div>';
-  if(l.img)body+='<figure class="photo-fig"><img src="'+l.img+'" alt="'+esc(L(l.title))+'"></figure>';
+  if(l.img)body+='<figure class="photo-fig"><img loading="lazy" decoding="async" src="'+l.img+'" alt="'+esc(L(l.title))+'"></figure>';
   if(l.intro)body+='<div class="block"><p style="font-size:1.05rem;margin:0">'+esc(L(l.intro))+'</p></div>';
   if(l.why)body+='<div class="why"><div class="wic">💡</div><div><b>'+esc(t("why"))+'</b><div>'+esc(L(l.why))+'</div></div></div>';
   if(l.blocks)body+='<div class="block">'+renderBlocks(l.blocks)+'</div>';
@@ -316,7 +363,8 @@ function afterLesson(lid){
   var mk=qs("#markDone");
   if(mk)mk.onclick=function(){
     var isNew=S.completeLesson(lid,2);
-    if(isNew)S.addXP(10,"Lesson complete");
+    if(isNew)S.addXP(10,t("xp_lesson"));
+    checkBadges();
     mk.innerHTML="✓ "+t("done");mk.className="btn btn-line btn-sm";
     UI.toast(isNew?t("xp_earned")+": +10 XP":t("done"),isNew?"gold":"");
   };
@@ -365,6 +413,7 @@ function afterDashboard(){
   var s=S.get();
   var nm=qs("#nm");if(nm)nm.oninput=function(){s.name=nm.value;S.save();};
   qsa(".avatar-pick button").forEach(function(b){b.onclick=function(){s.avatar=b.dataset.a;S.save();qsa(".avatar-pick button").forEach(function(x){x.classList.toggle("sel",x===b);});};});
+  checkBadges();
   var eb=qs("#expBtn");if(eb)eb.onclick=exportCSV;
   var rb=qs("#resetBtn");if(rb)rb.onclick=function(){if(confirm(t("reset_confirm"))){localStorage.removeItem("steam-world-v1");location.reload();}};
 }

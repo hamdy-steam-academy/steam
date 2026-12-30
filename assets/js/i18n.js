@@ -117,5 +117,15 @@ window.I18N = {
   cert_teacher:{en:"STEAM Teacher",ar:"معلم STEAM"},
   cert_date:{en:"Date",ar:"التاريخ"},
   print_this:{en:"Print / Save as PDF",ar:"اطبع / احفظ PDF"},
-  back_dash:{en:"Back to dashboard",ar:"رجوع إلى اللوحة"}
+  back_dash:{en:"Back to dashboard",ar:"رجوع إلى اللوحة"},
+  xp_perfect:{en:"Perfect quiz",ar:"اختبار كامل"},
+  xp_passed:{en:"Quiz passed",ar:"نجحت في الاختبار"},
+  xp_mission:{en:"Mission",ar:"مهمة"},
+  xp_activity:{en:"Activity",ar:"نشاط"},
+  xp_lesson:{en:"Lesson complete",ar:"أكملت الدرس"},
+  badge_progress:{en:"Badge earned",ar:"حصلت على شارة"},
+  order_up:{en:"Move up",ar:"أعلى"},
+  order_down:{en:"Move down",ar:"أسفل"},
+  sketch_right:{en:"Correct order: title, photo, buttons, contact line.",ar:"الترتيب الصحيح: العنوان ثم الصورة ثم الأزرار ثم سطر التواصل."},
+  sketch_wrong:{en:"Not yet. Start with the big title, then the photo.",ar:"ليس بعد. ابدأ بالعنوان الكبير ثم الصورة."}
 };

@@ -9,8 +9,12 @@ function qsa(s,r){return Array.prototype.slice.call((r||document).querySelectorA
 function frame(title,sub,inner){
   return '<h3>'+esc(L(title))+'</h3><div class="sub">'+esc(L(sub))+'</div><div class="act-panel">'+inner+'</div>';
 }
+function TT(k,f){return (window.UI&&UI.t)?UI.t(k):f;}
 function done(id,label){
-  if(S.markAct(id)){S.addXP(10,"Activity");if(window.UI)UI.toast((label||"")+" +10 XP","gold");}
+  if(S.markAct(id)){
+    S.addXP(10,TT("xp_activity","Activity"));
+    if(window.UI){UI.toast((label||"")+" +10 XP","gold");if(UI.checkBadges)UI.checkBadges();}
+  }
 }
 A.mount=function(id,host){
   var fn=A[id];
@@ -186,11 +190,14 @@ A["safety-game"]=function(host){
       var i=+b.dataset.i,v=b.dataset.v==="1";
       var row=qs('.keyrow[data-i="'+i+'"]',host);
       if(row.dataset.done)return;
-      row.dataset.done="1";
-      if(v===acts[i].safe){row.style.background="#eafaf4";got++;}
-      else{row.style.background="#fdeef0";}
-      qs("#sfOut",host).textContent=got+" / 6";
-      if(got===6)done("safety-game","Safety sort");
+      if(v===acts[i].safe){
+        row.dataset.done="1";row.style.background="#eafaf4";got++;
+        qs("#sfOut",host).textContent=got+" / 6";
+        if(got===acts.length)done("safety-game","Safety sort");
+      } else {
+        row.style.background="#fdeef0";
+        setTimeout(function(){if(!row.dataset.done)row.style.background="";},900);
+      }
     };
   });
 };
@@ -323,7 +330,11 @@ A["block-coding"]=function(host){
     ctx.fillStyle="#7ce8ff";ctx.fillRect(-6,-6,10,12);
     ctx.restore();
   }
-  function dist2wall(){return (420-robot.x);}
+  function dist2wall(){
+    var c=Math.cos(robot.a);
+    if(Math.abs(c)<0.15)return 1e9;
+    return Math.max(0,(420-robot.x)/c);
+  }
   function animateTo(tx,ty,ta,ms,cb){
     var sx=robot.x,sy=robot.y,sa=robot.a,t0=performance.now();
     var da=ta-sa;
@@ -335,10 +346,11 @@ A["block-coding"]=function(host){
     }
     requestAnimationFrame(step);
   }
+  var stopped=false;
   function exec(items,cb){
     var i=0;
     function next(){
-      if(i>=items.length){cb();return;}
+      if(stopped||i>=items.length){cb();return;}
       var it=items[i++];
       var steering=window.__steer||0;
       if(it.id==="start"){log("▶ start");next();}
@@ -369,15 +381,13 @@ A["block-coding"]=function(host){
       else if(it.id==="until"){
         var target=(it.num||25)*scale;
         log("wait until distance < "+(it.num||25)+" cm");
-        if(mission==="wall"||true){
-          var need=Math.max(0,dist2wall()-target);
-          if(need>0){
-            var tx2=robot.x+Math.cos(robot.a)*need, ty2=robot.y+Math.sin(robot.a)*need;
-            animateTo(tx2,ty2,robot.a,Math.min(1200,need*4),next);
-          } else next();
-        }
+        var need=Math.max(0,dist2wall()-target);
+        if(need>0){
+          var tx2=robot.x+Math.cos(robot.a)*need, ty2=robot.y+Math.sin(robot.a)*need;
+          animateTo(tx2,ty2,robot.a,Math.min(1200,need*4),next);
+        } else next();
       }
-      else if(it.id==="stop"){log("⏹ stop");next();}
+      else if(it.id==="stop"){log("⏹ stop");stopped=true;cb();}
       else next();
     }
     next();
@@ -385,13 +395,13 @@ A["block-coding"]=function(host){
   function flash(){cv.style.outline="4px solid #f2b431";setTimeout(function(){cv.style.outline="none";},250);}
   qs("#runBtn",host).onclick=function(){
     if(running||!script.length)return;
-    running=true;window.__steer=0;resetRobot();
+    running=true;stopped=false;window.__steer=0;resetRobot();
     exec(script,function(){
       running=false;
       var ok=check();
       var h=qs("#hint",host);
       if(ok){var fresh=S.markMission(mission);
-        if(fresh){S.addXP(15,"Mission");h.textContent="✅ "+L({en:"Mission complete! +15 XP",ar:"أكملت المهمة! +15 نقطة"});}
+        if(fresh){S.addXP(15,TT("xp_mission","Mission"));h.textContent="✅ "+L({en:"Mission complete! +15 XP",ar:"أكملت المهمة! +15 نقطة"});}
         else h.textContent="✅ "+L({en:"Mission complete! (XP already earned for this mission)",ar:"أكملت المهمة! (حصلت على النقاط سابقاً)"});
         done("block-coding","Coding studio");}
       else h.textContent="❌ "+L({en:"Not yet. Change one number and run again.",ar:"ليس بعد. غيّر رقماً واحداً وشغّل مرة أخرى."});
@@ -737,7 +747,8 @@ A["web-sketch"]=function(host){
   host.innerHTML=frame({en:"Web page sketcher",ar:"راسم صفحة الويب"},{en:"Add the four boxes in order, then check it with a partner.",ar:"أضف المربعات الأربعة بالترتيب ثم راجعها مع زميل."},
    '<div style="display:flex;gap:16px;flex-wrap:wrap"><div style="flex:1;min-width:220px" id="skBtns">'+
      boxes.map(function(b,i){return '<button class="act-btn" data-i="'+i+'" style="display:block;width:100%;margin-bottom:8px;background:#fff;border-color:var(--line);color:var(--navy);text-align:start">+ '+esc(L(b.t))+'</button>';}).join("")+
-     '<button class="act-btn" id="skClear" style="background:#fff;border-color:var(--line);color:var(--navy)">'+esc(L({en:"Clear",ar:"مسح"}))+'</button></div>'+
+     '<button class="act-btn" id="skClear" style="background:#fff;border-color:var(--line);color:var(--navy)">'+esc(L({en:"Clear",ar:"مسح"}))+'</button>'+
+     '<div class="readout" id="skOut" style="margin-top:10px">'+esc(L({en:"Add the boxes in the right order.",ar:"أضف المربعات بالترتيب الصحيح."}))+'</div></div>'+
      '<div class="page-sketch" style="flex:1;min-width:220px" id="skHost"></div></div>');
   var order=[];
   function draw(){
@@ -745,9 +756,19 @@ A["web-sketch"]=function(host){
       return '<div class="sk-box" style="height:'+boxes[i].h+'px;display:grid;place-items:center">'+esc(L(boxes[i].t))+'</div>';}).join("");
   }
   qsa("[data-i]",host).forEach(function(b){
-    b.onclick=function(){order.push(+b.dataset.i);draw();if(order.length>=4)done("web-sketch","Web sketch");};
+    b.onclick=function(){
+      if(order.length>=4)return;
+      order.push(+b.dataset.i);draw();
+      var out=qs("#skOut",host);
+      if(order.length>=4){
+        var ok=order.join(",")==="0,1,2,3";
+        out.textContent=ok?L({en:"Correct order: title, photo, buttons, contact line.",ar:"الترتيب الصحيح: العنوان ثم الصورة ثم الأزرار ثم سطر التواصل."})
+                         :L({en:"Not yet. Start with the big title, then the photo.",ar:"ليس بعد. ابدأ بالعنوان الكبير ثم الصورة."});
+        if(ok)done("web-sketch","Web sketch");
+      }
+    };
   });
-  qs("#skClear",host).onclick=function(){order=[];draw();};
+  qs("#skClear",host).onclick=function(){order=[];draw();qs("#skOut",host).textContent=L({en:"Add the boxes in the right order.",ar:"أضف المربعات بالترتيب الصحيح."});};
   draw();
 };
 
@@ -889,7 +910,7 @@ A["digital-citizen"]=function(host){
 A["be-the-robot"]=function(host){
   var cmds=[{k:"F",t:{en:"FORWARD",ar:"تقدّم"},ic:"⬆️"},{k:"L",t:{en:"TURN LEFT",ar:"يسار"},ic:"⬅️"},
     {k:"R",t:{en:"TURN RIGHT",ar:"يمين"},ic:"➡️"},{k:"C",t:{en:"CLAP",ar:"صفّق"},ic:"👏"},{k:"J",t:{en:"JUMP",ar:"اقفز"},ic:"🦘"}];
-  host.innerHTML=frame({en:"Be the robot",ar:"كن الروبوت"},{en:"Build a command list and run it. Get from the door (bottom-left) to the desk (star).",ar:"ابنِ قائمة أوامر ونفذها. انتقل من الباب (أسفل اليسار) إلى المكتب (النجمة)."}),
+  host.innerHTML=frame({en:"Be the robot",ar:"كن الروبوت"},{en:"Build a command list and run it. Get from the door (bottom-left) to the desk (star).",ar:"ابنِ قائمة أوامر ونفذها. انتقل من الباب (أسفل اليسار) إلى المكتب (النجمة)."})+
    '<div style="display:flex;gap:16px;flex-wrap:wrap"><div style="flex:1;min-width:220px">'+
    '<div id="cmds" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'+cmds.map(function(c){
      return '<button class="act-btn" data-c="'+c.k+'" style="background:#fff;border-color:var(--line);color:var(--navy)">'+c.ic+' '+esc(L(c.t))+'</button>';}).join("")+'</div>'+
@@ -927,7 +948,7 @@ A["be-the-robot"]=function(host){
 
 /* ---------- steer sim ---------- */
 A["steer-sim"]=function(host){
-  host.innerHTML=frame({en:"Steering simulator",ar:"محاكي التوجيه"},{en:"Steering 0 goes straight, -100 turns left, +100 turns right. Speed changes how far you roll.",ar:"التوجيه ٠ مستقيم، -١٠٠ يسار، +١٠٠ يمين. والسرعة تغيّر المسافة."},
+  host.innerHTML=frame({en:"Steering simulator",ar:"محاكي التوجيه"},{en:"Steering 0 goes straight. -100 and +100 make the robot turn in place: one wheel forward, one backward. Speed changes how fast, not how far.",ar:"التوجيه ٠ مستقيم. و-١٠٠ و+١٠٠ يجعلان الروبوت يلتف في مكانه: عجلة للأمام وعجلة للخلف. السرعة تغيّر الزمن لا المسافة."},
    '<div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center"><label class="small">'+esc(L({en:"Steering",ar:"التوجيه"}))+' <input id="sv" type="range" min="-100" max="100" step="100" value="0"><b id="svv">0</b></label>'+
    '<label class="small">'+esc(L({en:"Speed %",ar:"السرعة"}))+' <input id="sp" type="range" min="10" max="100" step="10" value="30"><b id="spv">30</b></label>'+
    '<button class="act-btn primary" id="sgo" style="background:#f2b431;border-color:#f2b431;color:#4a2c00">▶ '+esc(L({en:"Move 2 rotations",ar:"تحرك دورتين"}))+'</button></div>'+
@@ -940,13 +961,19 @@ A["steer-sim"]=function(host){
   qs("#sgo",host).onclick=function(){
     var st=+qs("#sv",host).value,sp=+qs("#sp",host).value;
     clear();
-    var x=60,y=120,a=0,d=2*17.6*3;
-    ctx.strokeStyle=sp>70?"#ff6b57":"#1b3a86";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x,y);
-    if(st===0){ctx.lineTo(x+d,y);}
-    else{var r=d/(st>0?1:-1);ctx.arc(x,y+ (st>0? r: -r),Math.abs(r),st>0?-Math.PI/2:Math.PI/2,0,st>0);}
-    ctx.stroke();
+    var x=60,y=120,d=2*17.6*3;
+    ctx.strokeStyle=sp>70?"#ff6b57":"#1b3a86";ctx.lineWidth=4;
+    if(st===0){
+      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+d,y);ctx.stroke();
+      ctx.beginPath();ctx.arc(x+d,y,6,0,Math.PI*2);ctx.fillStyle=ctx.strokeStyle;ctx.fill();
+    } else {
+      var r=26, cx=x+r, cy=y;
+      ctx.beginPath();ctx.arc(cx,cy,r,Math.PI,Math.PI*2,false);ctx.stroke();
+      var ex=cx+r*Math.cos(st>0?0:Math.PI), ey=cy+r*Math.sin(st>0?0:Math.PI);
+      ctx.beginPath();ctx.arc(ex,ey,6,0,Math.PI*2);ctx.fillStyle=ctx.strokeStyle;ctx.fill();
+    }
     ctx.font="13px sans-serif";ctx.fillStyle="#475467";
-    ctx.fillText("steering "+st+" · speed "+sp+"%",10,225);
+    ctx.fillText("steering "+st+" · speed "+sp+"% · "+(st===0?"straight "+ (2*17.6).toFixed(1)+" cm":"turns in place"),10,225);
     done("steer-sim","Steering sim");
   };
 };
@@ -981,9 +1008,9 @@ A["wall-mission"]=function(host){
 /* ---------- debug lab ---------- */
 A["debug-lab"]=function(host){
   var cases=[
-    {code:"when program starts\nmove for 2 rotations\nplay beep 1 s",bug:{en:"The robot moves before the motors are set.",ar:"الروبوت يتحرك قبل ضبط المحركات."},fix:"set movement motors to B+C"},
-    {code:"when program starts\nset steering 100\nmove for 2 rotations",bug:{en:"The robot turns right instead of going straight.",ar:"الروبوت يلتف يميناً بدل السير مستقيماً."},fix:"set steering 0"},
-    {code:"when program starts\nwait until distance < 25\nstart moving",bug:{en:"It waits before moving, so it never reaches the wall.",ar:"ينتظر قبل الحركة فلا يصل للحائط أبداً."},fix:"start moving, then wait until distance < 25"}
+    {code:"when program starts\nmove for 2 rotations\nplay beep 1 s",bug:{en:"The robot moves before the motors are set.",ar:"الروبوت يتحرك قبل ضبط المحركات."},fix:"set movement motors to B+C",keys:["motor","b+c","b + c"]},
+    {code:"when program starts\nset steering 100\nmove for 2 rotations",bug:{en:"The robot turns right instead of going straight.",ar:"الروبوت يلتف يميناً بدل السير مستقيماً."},fix:"set steering 0",keys:["steering"]},
+    {code:"when program starts\nwait until distance < 25\nstart moving",bug:{en:"It waits before moving, so it never reaches the wall.",ar:"ينتظر قبل الحركة فلا يصل للحائط أبداً."},fix:"start moving, then wait until distance < 25",keys:["moving","move","start"]}
   ];
   host.innerHTML=frame({en:"Debug lab",ar:"مختبر الأخطاء"},{en:"Each program has one bug. Find it, then pick the fix.",ar:"كل برنامج فيه خطأ واحد. اعثر عليه ثم اختر الإصلاح."},
    '<div id="dbHost"></div>');
@@ -997,10 +1024,10 @@ A["debug-lab"]=function(host){
       '<div class="fb" id="dbFb"></div>';
     qs("#dbGo",host).onclick=function(){
       var v=(qs("#dbf",host).value||"").toLowerCase();
-      var ok=v.indexOf("steering")>-1||v.indexOf("b+c")>-1||v.indexOf("start moving")>-1||v.indexOf("motor")>-1||v.length>3;
+      var ok=(c.keys||[]).some(function(k){return v.indexOf(k)>-1;});
       var fb=qs("#dbFb",host);fb.className="fb show "+(ok?"good":"bad");
-      fb.innerHTML=esc(L({en:"A good fix: ",ar:"إصلاح مناسب: "}))+esc(c.fix);
-      i++;setTimeout(draw,1500);
+      fb.innerHTML=(ok?"✅ ":"❌ ")+esc(L({en:"A good fix: ",ar:"إصلاح مناسب: "}))+esc(c.fix);
+      if(ok){i++;setTimeout(draw,1500);}
     };
   }
   draw();

@@ -7,9 +7,12 @@
     catch(e){S=Object.assign({},def);}
     if(!S.lessons)S.lessons={};if(!S.quizzes)S.quizzes={};if(!S.acts)S.acts={};
     if(!S.missions)S.missions={};if(!S.badges)S.badges=[];if(!S.journal)S.journal={};if(!S.gamePlan)S.gamePlan={};
-    var today=new Date().toISOString().slice(0,10);
+    var now=new Date();
+    var pad=function(n){return (n<10?"0":"")+n;};
+    var today=now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate());
     if(S.lastDay!==today){
-      var y=new Date(Date.now()-86400000).toISOString().slice(0,10);
+      var yd=new Date(now.getTime()-86400000);
+      var y=yd.getFullYear()+"-"+pad(yd.getMonth()+1)+"-"+pad(yd.getDate());
       S.streak=(S.lastDay===y)?(S.streak||0)+1:1;S.lastDay=today;save();
     }
     return S;
@@ -55,6 +58,10 @@
     overall:function(parts){
       var t=0,d=0;parts.forEach(function(p){t+=p.lessons.length;d+=p.lessons.filter(function(l){return S.lessons[l.id];}).length;});
       return {done:d,total:t,pct:t?Math.round(d/t*100):0};
+    },
+    addBadge:function(id){
+      if(S.badges.indexOf(id)>-1)return false;
+      S.badges.push(id);save();return true;
     },
     set:function(k,v){S[k]=v;save();}
   };
