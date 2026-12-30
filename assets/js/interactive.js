@@ -910,14 +910,14 @@ A["digital-citizen"]=function(host){
 A["be-the-robot"]=function(host){
   var cmds=[{k:"F",t:{en:"FORWARD",ar:"تقدّم"},ic:"⬆️"},{k:"L",t:{en:"TURN LEFT",ar:"يسار"},ic:"⬅️"},
     {k:"R",t:{en:"TURN RIGHT",ar:"يمين"},ic:"➡️"},{k:"C",t:{en:"CLAP",ar:"صفّق"},ic:"👏"},{k:"J",t:{en:"JUMP",ar:"اقفز"},ic:"🦘"}];
-  host.innerHTML=frame({en:"Be the robot",ar:"كن الروبوت"},{en:"Build a command list and run it. Get from the door (bottom-left) to the desk (star).",ar:"ابنِ قائمة أوامر ونفذها. انتقل من الباب (أسفل اليسار) إلى المكتب (النجمة)."})+
+  host.innerHTML=frame({en:"Be the robot",ar:"كن الروبوت"},{en:"Build a command list and run it. Get from the door (bottom-left) to the desk (star).",ar:"ابنِ قائمة أوامر ونفذها. انتقل من الباب (أسفل اليسار) إلى المكتب (النجمة)."},
    '<div style="display:flex;gap:16px;flex-wrap:wrap"><div style="flex:1;min-width:220px">'+
    '<div id="cmds" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'+cmds.map(function(c){
      return '<button class="act-btn" data-c="'+c.k+'" style="background:#fff;border-color:var(--line);color:var(--navy)">'+c.ic+' '+esc(L(c.t))+'</button>';}).join("")+'</div>'+
    '<div class="readout" id="brList" style="margin-top:10px">—</div>'+
    '<div class="act-bar"><button class="act-btn primary" id="brRun" style="background:#f2b431;border-color:#f2b431;color:#4a2c00">▶ '+esc(L({en:"Run",ar:"تشغيل"}))+'</button>'+
    '<button class="act-btn" id="brClr" style="background:#fff;border-color:var(--line);color:var(--navy)">'+esc(L({en:"Clear",ar:"مسح"}))+'</button></div></div>'+
-   '<canvas id="brCv" width="300" height="300" style="background:#f4f8ff;border-radius:12px"></canvas></div>';
+   '<canvas id="brCv" width="300" height="300" style="background:#f4f8ff;border-radius:12px"></canvas></div>');
   var list=[],cv=qs("#brCv",host),ctx=cv.getContext("2d"),G=5,CS=60;
   function draw(pos){
     ctx.clearRect(0,0,300,300);
